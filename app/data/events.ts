@@ -15,9 +15,9 @@ export const events: Event[] = [
     //slug musi byc taki jak nazwa fodleru w cloudflare !!!
     slug: "akcja_szkola_do_hymnu",
     year: "2026-2027",
-    title: "Szkoła do ",
-    description: "akcja_szkola_do_hymnu",
-    date: "24 listopada 2026",
+    title: "Szkoła do Hymnu",
+    description: "11 listopada 2026 r. - Akcja Szkoła do Hymnu",
+    date: "11 listopada 2026",
     image: "https://pub-3a4ddaf0210a4385b7c8258ce45cbf6b.r2.dev/2026-2027/akcja_szkola_do_hymnu/logo.jpg",
   },
 
