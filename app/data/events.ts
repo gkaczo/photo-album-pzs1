@@ -65,7 +65,7 @@ export const events: Event[] = [
     title: "Oboz szkoleniowy klasy policyjnej",
     description: "Oboz szkoleniowy klasy policyjnej",
     date: "30 września 2026",
-    image: "https://www.pzs1.pl/gallery/galleries/2024-2025/64Pol/IMG-20260923-WA0025%20(Copy).jpg",
+    image: "https://pub-3a4ddaf0210a4385b7c8258ce45cbf6b.r2.dev/2026-2027/oboz-klasa-policyjna/logo.jpg",
   },
 
 ];
