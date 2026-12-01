@@ -9,9 +9,6 @@ export type Event = {
 
 export const events: Event[] = [
 
-
-  
-
   {
     //slug musi byc taki jak nazwa fodleru w cloudflare !!!
     slug: "projekt_miedzypokoleniowy",
@@ -21,6 +18,17 @@ export const events: Event[] = [
     date: "19 listopad 2026",
     image: "https://pub-3a4ddaf0210a4385b7c8258ce45cbf6b.r2.dev/2026-2027/projekt_miedzypokoleniowy/logo.JPG",
   },
+
+  {
+    //slug musi byc taki jak nazwa fodleru w cloudflare !!!
+    slug: "Czapki z głów – kuchnia czeka!",
+    year: "2026-2027",
+    title: "Czepkowanie klasy I technik Żywienia",
+    description: "Młodzi adepci sztuki kulinarnej oficjalnie wkroczyli do świata gastronomii. Teraz czas udowodnić, że potrafią ugotować coś więcej niż wodę na herbatę!",
+    date: "16 listopad 2026",
+    image: "https://pub-3a4ddaf0210a4385b7c8258ce45cbf6b.r2.dev/2026-2027/projekt_miedzypokoleniowy/logo.JPG",
+  },
+
   {
     //slug musi byc taki jak nazwa fodleru w cloudflare !!!
     slug: "akcja_szkola_do_hymnu",
