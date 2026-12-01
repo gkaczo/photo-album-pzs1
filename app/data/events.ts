@@ -56,7 +56,7 @@ export const events: Event[] = [
     title: "Dogmagedon",
     description: "Dogmagedon K9.",
     date: "15 września 2026",
-    image: "https://www.pzs1.pl/gallery/galleries/2024-2025/63dogmagedon/IMG_5861.jpg",
+    image: "https://pub-3a4ddaf0210a4385b7c8258ce45cbf6b.r2.dev/2026-2027/dogmagedon/logo.jpg",
   },
 
   {
