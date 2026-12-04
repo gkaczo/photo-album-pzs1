@@ -1,8 +1,13 @@
 
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getGalleryPhotos, type R2Photo } from "@/app/actions/galleryActions";
+import { createPortal } from "react-dom";
+import {
+  getGalleryPhotos,
+  type R2Photo,
+} from "@/app/actions/galleryActions";
 
 type Event = {
   slug: string;
@@ -28,6 +33,7 @@ export default function EventCard({ event }: Props) {
     setIsOpen(true);
     setLoading(true);
     setError("");
+    setPhotos([]);
 
     try {
       const result = await getGalleryPhotos(
@@ -42,7 +48,9 @@ export default function EventCard({ event }: Props) {
         setError("Brak zdjęć w tym wydarzeniu.");
       }
     } catch {
-      setError("Nie udało się pobrać zdjęć. Spróbuj ponownie.");
+      setError(
+        "Nie udało się pobrać zdjęć. Spróbuj ponownie."
+      );
     } finally {
       setLoading(false);
     }
@@ -64,14 +72,19 @@ export default function EventCard({ event }: Props) {
     );
   }, [photos.length]);
 
+  // Obsługa klawiatury
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeGallery();
+      if (event.key === "Escape") {
+        closeGallery();
+      }
+
       if (event.key === "ArrowLeft" && photos.length > 1) {
         previousPhoto();
       }
+
       if (event.key === "ArrowRight" && photos.length > 1) {
         nextPhoto();
       }
@@ -79,12 +92,20 @@ export default function EventCard({ event }: Props) {
 
     window.addEventListener("keydown", handleKeyDown);
 
-    return () =>
+    return () => {
       window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, photos.length, closeGallery, previousPhoto, nextPhoto]);
+    };
+  }, [
+    isOpen,
+    photos.length,
+    closeGallery,
+    previousPhoto,
+    nextPhoto,
+  ]);
 
   return (
     <>
+      {/* KARTA WYDARZENIA */}
       <button
         type="button"
         onClick={openGallery}
@@ -129,94 +150,111 @@ export default function EventCard({ event }: Props) {
           )}
 
           <p className="mt-4 text-sm font-medium text-green-400">
-            Otwórz galerię <span aria-hidden="true">→</span>
+            Otwórz galerię{" "}
+            <span aria-hidden="true">→</span>
           </p>
         </div>
       </button>
 
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#080b10] p-4 sm:p-8"
-          onClick={closeGallery}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Galeria: ${event.title}`}
-        >
-          <button
-            type="button"
-            onClick={closeGallery}
-            className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-3xl text-white transition hover:bg-white/20"
-            aria-label="Zamknij galerię"
-          >
-            ×
-          </button>
-
+      {/* GALERIA - REACT PORTAL */}
+      {isOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="relative flex h-full max-h-[90vh] w-full max-w-7xl flex-col items-center justify-center"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#080b10] p-4 sm:p-8"
+            onClick={closeGallery}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Galeria: ${event.title}`}
           >
-            <div className="mb-4 max-w-full pr-12 text-center">
-              <h2 className="text-lg font-semibold text-white sm:text-xl">
-                {event.title}
-              </h2>
+            {/* PRZYCISK ZAMYKANIA */}
+            <button
+              type="button"
+              onClick={closeGallery}
+              className="fixed right-6 top-6 z-[1000000] rounded-xl border border-white/20 bg-slate-800 px-5 py-3 text-sm font-semibold text-white shadow-xl transition hover:bg-green-600"
+              aria-label="Zamknij galerię"
+            >
+              ✕ Zamknij galerię
+            </button>
 
-              {!loading && photos.length > 0 && (
-                <p className="mt-1 text-sm text-slate-400">
-                  Zdjęcie {activeIndex + 1} z {photos.length}
+            {/* ZAWARTOŚĆ GALERII */}
+            <div
+              className="relative flex h-full max-h-[90vh] w-full max-w-7xl flex-col items-center justify-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* TYTUŁ I NUMER ZDJĘCIA */}
+              <div className="mb-4 max-w-full px-12 text-center">
+                <h2 className="text-lg font-semibold text-white sm:text-xl">
+                  {event.title}
+                </h2>
+
+                {!loading && photos.length > 0 && (
+                  <p className="mt-1 text-sm text-slate-400">
+                    Zdjęcie {activeIndex + 1} z {photos.length}
+                  </p>
+                )}
+              </div>
+
+              {/* ŁADOWANIE */}
+              {loading ? (
+                <div className="flex flex-col items-center gap-4 py-16 text-slate-300">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-600 border-t-green-400" />
+                  Pobieranie zdjęć...
+                </div>
+              ) : error ? (
+                <p className="rounded-xl bg-white/5 px-6 py-5 text-center text-slate-300">
+                  {error}
+                </p>
+              ) : (
+                <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+
+                  {/* POPRZEDNIE ZDJĘCIE */}
+                  {photos.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={previousPhoto}
+                      className="absolute left-0 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-3xl text-white hover:bg-black/80 sm:left-3"
+                      aria-label="Poprzednie zdjęcie"
+                    >
+                      ‹
+                    </button>
+                  )}
+
+                  {/* AKTUALNE ZDJĘCIE */}
+                  {photos.length > 0 && photos[activeIndex] && (
+                    <img
+                      key={photos[activeIndex].url}
+                      src={photos[activeIndex].url}
+                      alt={`${event.title} — zdjęcie ${activeIndex + 1}`}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  )}
+
+                  {/* NASTĘPNE ZDJĘCIE */}
+                  {photos.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={nextPhoto}
+                      className="absolute right-0 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-3xl text-white hover:bg-black/80 sm:right-3"
+                      aria-label="Następne zdjęcie"
+                    >
+                      ›
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* PODPOWIEDŹ */}
+              {!loading && !error && photos.length > 0 && (
+                <p className="mt-4 text-xs text-slate-500">
+                  Użyj strzałek na klawiaturze lub kliknij
+                  przyciski nawigacji.
                 </p>
               )}
             </div>
-
-            {loading ? (
-              <div className="flex flex-col items-center gap-4 py-16 text-slate-300">
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-600 border-t-green-400" />
-                Pobieranie zdjęć...
-              </div>
-            ) : error ? (
-              <p className="rounded-xl bg-white/5 px-6 py-5 text-center text-slate-300">
-                {error}
-              </p>
-            ) : (
-              <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
-                {photos.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={previousPhoto}
-                    className="absolute left-0 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-3xl text-white hover:bg-black/80 sm:left-3"
-                    aria-label="Poprzednie zdjęcie"
-                  >
-                    ‹
-                  </button>
-                )}
-
-                <img
-                  key={photos[activeIndex].url}
-                  src={photos[activeIndex].url}
-                  alt={`${event.title} — zdjęcie ${activeIndex + 1}`}
-                  className="max-h-full max-w-full object-contain"
-                />
-
-                {photos.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={nextPhoto}
-                    className="absolute right-0 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-3xl text-white hover:bg-black/80 sm:right-3"
-                    aria-label="Następne zdjęcie"
-                  >
-                    ›
-                  </button>
-                )}
-              </div>
-            )}
-
-            {!loading && !error && photos.length > 0 && (
-              <p className="mt-4 text-xs text-slate-500">
-                Użyj strzałek na klawiaturze lub kliknij przyciski nawigacji.
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }
